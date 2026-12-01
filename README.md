@@ -2,7 +2,7 @@
 
 A modern Next.js application that leverages Local LLMs (Qwen 3 VL) to analyze design portfolios and provide actionable business insights with AI-powered vision capabilities.
 
-![Portfolio Business Analyzer](https://img.shields.io/badge/Next.js-15-black?style=flat&logo=next.js)
+![Portfolio Business Analyzer](https://img.shields.io/badge/Next.js-16-black?style=flat&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat&logo=typescript)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat&logo=tailwindcss)
 
@@ -38,7 +38,7 @@ A modern Next.js application that leverages Local LLMs (Qwen 3 VL) to analyze de
 1. **Clone the repository**
    ```bash
    git clone https://github.com/dhruvpuri/portfolio-analyser.git
-   cd portfolio-analysis
+   cd portfolio-analyser
    ```
 
 2. **Install dependencies**
@@ -50,7 +50,7 @@ A modern Next.js application that leverages Local LLMs (Qwen 3 VL) to analyze de
    - Start your LM Studio server
    - Load the `qwen/qwen3-vl-8b` model
    - Verify it's running at `http://localhost:1234` (or your configured server address)
-   - To change the URL, edit `lib/local-llm.ts` (line 6)
+   - To change the URL, model or API key, set the `LOCAL_LLM_*` variables (see [Configuration](#-configuration))
 
 4. **Run the development server**
    ```bash
@@ -70,10 +70,11 @@ A modern Next.js application that leverages Local LLMs (Qwen 3 VL) to analyze de
 ## 🏗️ Project Structure
 
 ```
-portfolio-analysis/
+portfolio-analyser/
 ├── app/
 │   ├── api/
-│   │   └── analyze-portfolio/route.ts  # API endpoint
+│   │   ├── analyze-portfolio/route.ts  # Portfolio analysis endpoint
+│   │   └── fix-portfolio/route.ts      # "Fix It" suggestions endpoint
 │   ├── globals.css                     # Design system & animations
 │   ├── layout.tsx                      # Root layout
 │   └── page.tsx                        # Main page
@@ -88,27 +89,29 @@ portfolio-analysis/
 ## 🎨 Design System
 
 - **Color Palette**: Purple (#6366f1) → Pink (#ec4899) gradients
-- **Typography**: Inter font with optical sizing
+- **Typography**: `app/globals.css` sets Inter with system fallbacks and optical sizing; `app/layout.tsx` loads Geist and Geist Mono but the body font does not use them
 - **Effects**: Glass morphism, gradient meshes, glow shadows
 - **Animations**: Fade-in, scale-up, smooth transitions
 
 ## 🔧 Configuration
 
-### Change LLM Server URL
-Edit `lib/local-llm.ts`:
-```typescript
-const client = new OpenAI({
-  baseURL: 'http://YOUR_SERVER:PORT/v1',  // Change this
-  apiKey: 'lm-studio',
-});
-```
+### Environment variables
+Copy `.env.example` to `.env.local` and edit it. Both API routes (`lib/local-llm.ts` and `app/api/fix-portfolio/route.ts`) read these variables, and each one is optional:
+
+| Variable | Default |
+|----------|---------|
+| `LOCAL_LLM_BASE_URL` | `http://localhost:1234/v1` |
+| `LOCAL_LLM_API_KEY` | `lm-studio` |
+| `LOCAL_LLM_MODEL` | `qwen/qwen3-vl-8b` |
+
+Restart `npm run dev` after changing them.
 
 ### Customize Prompts
-Modify the analysis prompt in `lib/local-llm.ts` (lines 29-39) to adjust AI behavior.
+The analysis prompts are in `lib/local-llm.ts` (system message and the user prompt). The "Fix It" prompt is in `app/api/fix-portfolio/route.ts`.
 
 ## 🧪 Tech Stack
 
-- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
+- **Framework**: [Next.js 16](https://nextjs.org/) (App Router)
 - **Language**: [TypeScript 5](https://www.typescriptlang.org/)
 - **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
 - **AI SDK**: [OpenAI SDK](https://github.com/openai/openai-node) (Local LLM compatible)
@@ -128,6 +131,7 @@ Modify the analysis prompt in `lib/local-llm.ts` (lines 29-39) to adjust AI beha
 **Slow performance?**
 - Normal for local LLMs on CPU
 - Consider GPU acceleration for faster inference
+- Both API routes give up after 30 seconds (`timeout: 30000` in `lib/local-llm.ts` and `app/api/fix-portfolio/route.ts`). If your CPU is slower than that, raise the value in both files
 
 ## 📝 License
 
